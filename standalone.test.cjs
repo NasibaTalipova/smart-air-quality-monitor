@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const demo={exports:{}};
+new Function('module','exports',script)(demo,demo.exports);
+const {evaluate}=demo.exports;
+assert.equal(evaluate(22,45,500).warnings.length,0);assert.equal(evaluate(22,65,1000).warnings.length,2);assert.throws(()=>evaluate(22,101,500));assert.throws(()=>evaluate(NaN,45,500));
+console.log('Demo assertions passed');
